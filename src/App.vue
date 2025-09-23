@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
-import { Search, Bell, Setting, ArrowDown, UserFilled, Menu, Close, MoreFilled } from '@element-plus/icons-vue';
+import { Search, Bell, Setting, ArrowDown, UserFilled, Menu, Close, MoreFilled, Moon, Sunny } from '@element-plus/icons-vue';
 import HomeSection from './components/HomeSection.vue';
 import ServicesSection from './components/ServicesSection.vue';
 import PathwaysSection from './components/PathwaysSection.vue';
@@ -124,26 +124,26 @@ const handleMenuSelect = (index) => {
           <el-switch
             v-model="darkMode"
             class="header-switch"
-            active-text="Dark"
-            inactive-text="Light"
+            :active-action-icon="Moon"
+            :inactive-action-icon="Sunny"
           />
-          <el-badge :value="notificationCount" class="header-badge">
+          <!-- <el-badge :value="notificationCount" class="header-badge">
             <el-button :icon="Bell" circle />
           </el-badge>
-          <el-button :icon="Setting" circle />
+          <el-button :icon="Setting" circle /> -->
           <el-dropdown class="header-dropdown">
             <span class="header-avatar" role="button">
               <el-avatar :icon="UserFilled" />
               <span class="header-avatar-text">
                 <span class="header-avatar-name">{{ headerUser }}</span>
-                <span class="header-avatar-role">Personalise dashboard</span>
+                <!-- <span class="header-avatar-role">Personalise dashboard</span> -->
               </span>
               <el-icon><ArrowDown /></el-icon>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item>Account Centre</el-dropdown-item>
-                <el-dropdown-item>Preference Settings</el-dropdown-item>
+                <!-- <el-dropdown-item>Account Centre</el-dropdown-item>
+                <el-dropdown-item>Preference Settings</el-dropdown-item> -->
                 <el-dropdown-item divided>Sign Out</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -156,45 +156,17 @@ const handleMenuSelect = (index) => {
           popper-class="header-actions-popover"
         >
           <template #reference>
-            <el-button
-              :icon="MoreFilled"
-              circle
-              class="header-icon-button"
-              aria-label="Open quick actions"
-            />
-          </template>
-          <div class="mobile-actions">
-            <div class="mobile-action-row">
-              <span class="mobile-action-label">Theme</span>
-              <el-switch
-                v-model="darkMode"
-                class="header-switch"
-                active-text="Dark"
-                inactive-text="Light"
-              />
+            <div class="mobile-actions">
+              <div class="mobile-action-row">
+                <el-switch
+                  v-model="darkMode"
+                  class="header-switch"
+                  :active-action-icon="Moon"
+                  :inactive-action-icon="Sunny"
+                />
             </div>
-            <el-badge :value="notificationCount" class="mobile-action-badge">
-              <el-button :icon="Bell" class="mobile-action-button" type="primary">Notifications</el-button>
-            </el-badge>
-            <el-button :icon="Setting" class="mobile-action-button" type="info" plain>Preferences</el-button>
-            <el-dropdown class="mobile-action-dropdown" trigger="click">
-              <span class="mobile-action-user" role="button">
-                <el-avatar :icon="UserFilled" />
-                <span class="mobile-action-user-text">
-                  <span class="mobile-action-user-name">{{ headerUser }}</span>
-                  <span class="mobile-action-user-role">Personalise dashboard</span>
-                </span>
-                <el-icon><ArrowDown /></el-icon>
-              </span>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item>Account Centre</el-dropdown-item>
-                  <el-dropdown-item>Preference Settings</el-dropdown-item>
-                  <el-dropdown-item divided>Sign Out</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </div>
+            </div>
+          </template>
         </el-popover>
       </div>
     </header>
@@ -338,7 +310,11 @@ const handleMenuSelect = (index) => {
 }
 
 .mobile-menu-button {
-  display: none;
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-nav-content {
@@ -426,8 +402,8 @@ const handleMenuSelect = (index) => {
 }
 
 .header-icon-button {
-  min-width: 44px;
-  height: 44px;
+  min-width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
