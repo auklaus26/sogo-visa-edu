@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { Search, Menu, Close, ArrowRight, ArrowUp, ArrowDown } from '@element-plus/icons-vue';
+import EOIPointsSimulator from '../scr/EOIPointsSimulator.vue';
 
 const currentYear = new Date().getFullYear();
 
@@ -8,6 +9,8 @@ const headerSearch = ref('');
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280);
 const isMobileNavOpen = ref(false);
 const activeSection = ref('overview');
+
+const showCalculator = ref(false);
 
 const topNavLinks = [
   { label: 'Pathways', target: 'pathways' },
@@ -113,18 +116,21 @@ const planningTools = [
     description: 'Model your EOI score across 189, 190 and 491 with live state incentives and age milestones.',
     meta: 'Updated with April 2025 figures',
     actionLabel: 'Open calculator',
+    action: 'calculator',
   },
   {
     title: 'Skills assessment tracker',
     description: 'Track assessment bodies, lead times and documentation for engineering, ICT, teaching and health.',
     meta: '7 new templates added this month',
     actionLabel: 'View templates',
+    action: 'templates',
   },
   {
     title: 'Visa timeline builder',
     description: 'Plot visa expiry, 485 bridging, skills assessments and nomination windows across multiple pathways.',
     meta: 'Export to calendar or PDF',
     actionLabel: 'Build my roadmap',
+    action: 'roadmap',
   },
 ];
 
@@ -309,6 +315,12 @@ const handleTopNavClick = (target) => {
   handleNavClick(target);
 };
 
+const handlePlanningToolAction = (tool) => {
+  if (tool.action === 'calculator') {
+    showCalculator.value = true;
+  }
+};
+
 const toggleMobileNav = () => {
   isMobileNavOpen.value = !isMobileNavOpen.value;
 };
@@ -350,7 +362,7 @@ onBeforeUnmount(() => {
             <span class="sv-brand__subtitle">Visas | Study | Careers</span>
           </div>
         </div>
-        <nav class="sv-header__nav" v-if="!isMobile">
+        <!-- <nav class="sv-header__nav" v-if="!isMobile">
           <a
             v-for="link in topNavLinks"
             :key="link.target"
@@ -359,7 +371,7 @@ onBeforeUnmount(() => {
           >
             {{ link.label }}
           </a>
-        </nav>
+        </nav> -->
         <div class="sv-header__actions">
           <el-button link class="sv-header__action">Log in</el-button>
           <el-button type="primary" class="sv-header__cta">Book consultation</el-button>
@@ -412,7 +424,7 @@ onBeforeUnmount(() => {
             </button>
           </li>
         </ul>
-        <div class="sv-nav__support">
+        <!-- <div class="sv-nav__support">
           <p class="sv-nav__support-title">Need tailored advice?</p>
           <p class="sv-nav__support-text">
             Chat with our registered migration agents for a strategy session.
@@ -420,7 +432,7 @@ onBeforeUnmount(() => {
           <el-button class="sv-nav__support-cta" type="primary" text @click="handleNavClick('contact')">
             Book a consult
           </el-button>
-        </div>
+        </div> -->
       </aside>
 
       <main class="sv-content">
@@ -665,7 +677,7 @@ onBeforeUnmount(() => {
           </ul>
         </div>
 
-        <div class="sv-rail-card">
+        <!-- <div class="sv-rail-card">
           <h3>Popular calculators</h3>
           <ul class="sv-rail-list sv-rail-list--links">
             <li v-for="calc in calculatorLinks" :key="calc.title">
@@ -676,7 +688,7 @@ onBeforeUnmount(() => {
               <el-icon><ArrowRight /></el-icon>
             </li>
           </ul>
-        </div>
+        </div> -->
 
         <div class="sv-rail-card">
           <h3>Resource spotlight</h3>
@@ -708,6 +720,16 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </footer>
+
+    <el-dialog
+      v-model="showCalculator"
+      title="EOI Points Simulator"
+      width="960px"
+      destroy-on-close
+      class="sv-calculator-dialog"
+    >
+      <EOIPointsSimulator />
+    </el-dialog>
   </div>
 </template>
 <style scoped>
@@ -804,6 +826,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-left: auto;
 }
 
 .sv-header__action {
