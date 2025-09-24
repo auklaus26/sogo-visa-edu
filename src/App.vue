@@ -1,180 +1,43 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { Search, Menu, Close, ArrowRight, ArrowUp, ArrowDown } from '@element-plus/icons-vue';
+import { Menu, Close, ArrowRight } from '@element-plus/icons-vue';
+import OverviewSection from './components/sections/OverviewSection.vue';
+import PathwaysSection from './components/sections/PathwaysSection.vue';
+import ToolsSection from './components/sections/ToolsSection.vue';
+import InsightsSection from './components/sections/InsightsSection.vue';
+import CommunitySection from './components/sections/CommunitySection.vue';
+import ContactSection from './components/sections/ContactSection.vue';
 import EOIPointsSimulator from '../scr/EOIPointsSimulator.vue';
 
 const currentYear = new Date().getFullYear();
 
-const headerSearch = ref('');
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280);
 const isMobileNavOpen = ref(false);
 const activeSection = ref('overview');
 
 const showCalculator = ref(false);
 
-const topNavLinks = [
-  { label: 'Pathways', target: 'pathways' },
-  { label: 'Tools', target: 'tools' },
-  { label: 'Insights', target: 'insights' },
-  { label: 'Community', target: 'community' },
-];
+// const topNavLinks = [
+//   { label: 'Pathways', target: 'pathways' },
+//   { label: 'Tools', target: 'tools' },
+//   { label: 'Insights', target: 'insights' },
+//   { label: 'Community', target: 'community' },
+// ];
 
 const leftNavSections = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'pathways', label: 'Visa pathways' },
-  { id: 'tools', label: 'Planning tools' },
-  { id: 'insights', label: 'Insights & guides' },
-  { id: 'community', label: 'Community pulse' },
-  { id: 'contact', label: 'Get support' },
+  { id: 'overview', label: 'Overview', component: OverviewSection },
+  { id: 'pathways', label: 'Visa pathways', component: PathwaysSection },
+  { id: 'tools', label: 'Planning tools', component: ToolsSection },
+  { id: 'insights', label: 'Insights & guides', component: InsightsSection },
+  { id: 'community', label: 'Community pulse', component: CommunitySection },
+  { id: 'contact', label: 'Get support', component: ContactSection },
 ];
 
-const heroHighlights = [
-  {
-    label: 'Update',
-    title: 'State nomination reset FY25',
-    description: 'NSW and VIC reopened 190 general streams with monthly invitation caps and regional bonuses.',
-  },
-  {
-    label: 'Insight',
-    title: 'Engineering EOI cut-offs',
-    description: 'April 2025 invitations favoured 85-90 point mechanical and software engineers across 189 & 190.',
-  },
-  {
-    label: 'Checklist',
-    title: 'Post-study to PR path',
-    description: 'Structure your 485, 491 and 191 transition with critical dates for skills assessments and work evidence.',
-  },
-];
 
-const statsCards = [
-  {
-    title: '189 invitations',
-    subtitle: 'April 2025 round',
-    value: '3,410',
-    trend: '+12% vs Mar',
-    direction: 'up',
-  },
-  {
-    title: '491 regional quota',
-    subtitle: 'FY25 remaining',
-    value: '1,275',
-    trend: 'Updated weekly',
-    direction: 'neutral',
-  },
-  {
-    title: 'PR decision window',
-    subtitle: 'Median timeline',
-    value: '8-11 months',
-    trend: 'Based on 152 cases',
-    direction: 'neutral',
-  },
-  {
-    title: 'Student to PR success',
-    subtitle: 'Clients 2024-25',
-    value: '84%',
-    trend: '+6 pts YoY',
-    direction: 'up',
-  },
-];
 
-const visaPathways = [
-  {
-    title: 'Skilled Independent 189',
-    summary: 'High scoring STEM, health and teaching occupations remain competitive with 85+ point EOIs.',
-    highlights: [
-      'Occupation ceilings refreshed in July 2025',
-      'Median invite currently 80-85 points',
-      '3-6 month decision timeframe once lodged',
-    ],
-    actionLabel: 'Review occupation ceilings',
-  },
-  {
-    title: 'State Nominated 190',
-    summary: 'State programs prioritise onshore graduates with targeted work history and commitment statements.',
-    highlights: [
-      'NSW and VIC open with rolling monthly selection',
-      'Extra five points boosts STEM graduates to 90+',
-      'Critical to maintain compliant settlement plans',
-    ],
-    actionLabel: 'Compare state requirements',
-  },
-  {
-    title: 'Regional Provisional 491',
-    summary: 'Regional employers and study pathways offer flexible options for families and mid-career applicants.',
-    highlights: [
-      'Regional sponsorship lists updated quarterly',
-      'Combine 491 to 191 for permanent residency',
-      'Document provisional income requirement early',
-    ],
-    actionLabel: 'Plan a regional strategy',
-  },
-];
 
-const planningTools = [
-  {
-    title: 'Points scenario planner',
-    description: 'Model your EOI score across 189, 190 and 491 with live state incentives and age milestones.',
-    meta: 'Updated with April 2025 figures',
-    actionLabel: 'Open calculator',
-    action: 'calculator',
-  },
-  {
-    title: 'Skills assessment tracker',
-    description: 'Track assessment bodies, lead times and documentation for engineering, ICT, teaching and health.',
-    meta: '7 new templates added this month',
-    actionLabel: 'View templates',
-    action: 'templates',
-  },
-  {
-    title: 'Visa timeline builder',
-    description: 'Plot visa expiry, 485 bridging, skills assessments and nomination windows across multiple pathways.',
-    meta: 'Export to calendar or PDF',
-    actionLabel: 'Build my roadmap',
-    action: 'roadmap',
-  },
-];
 
-const insightArticles = [
-  {
-    title: 'How to align state nomination criteria with your post-study work history',
-    summary: 'Break down commitment statements, settlement evidence and employer references that differentiate successful 190 nominations.',
-    readTime: '7 min read',
-    category: 'Strategy',
-  },
-  {
-    title: '2025 occupation ceilings decoded',
-    summary: 'We unpack SkillSelect ceilings, occupational groupings and what the July refresh means for common STEM roles.',
-    readTime: '9 min read',
-    category: 'Data update',
-  },
-  {
-    title: 'EOI writing: what case officers really look for',
-    summary: 'Insights from recently granted cases on the evidence bundles, narration style and supporting documents that stand out.',
-    readTime: '6 min read',
-    category: 'Case study',
-  },
-];
 
-const communityPulse = [
-  {
-    author: 'Ananya - UX Designer',
-    topic: '491 to 191 timeline',
-    summary: 'Shared how regional work evidence was compiled and what the 191 grant email included.',
-    timeframe: 'Posted 3 hours ago',
-  },
-  {
-    author: 'Miguel - Civil Engineer',
-    topic: 'Points bumped from 80 to 90',
-    summary: 'Explained how professional year + NAATI CLI added 10 points to secure 189 selection.',
-    timeframe: 'Yesterday',
-  },
-  {
-    author: 'Grace - Registered Nurse',
-    topic: 'VIC 190 commitment tips',
-    summary: 'Outlined the settlement plan and regional hospital contract that satisfied VIC nomination.',
-    timeframe: '2 days ago',
-  },
-];
 
 const quickUpdates = [
   {
@@ -214,33 +77,7 @@ const calculatorLinks = [
   },
 ];
 
-const upcomingEvents = [
-  {
-    title: 'Live Q&A - Engineering graduates',
-    date: '27 Sep 2025',
-    detail: 'Online | 60 minutes',
-  },
-  {
-    title: 'Regional employer networking clinic',
-    date: '9 Oct 2025',
-    detail: 'Melbourne CBD | In-person',
-  },
-];
 
-const supportChannels = [
-  {
-    title: '1:1 strategy consult',
-    description: 'Map your best-fit visa, study or work route with our registered migration agents.',
-  },
-  {
-    title: 'Document readiness review',
-    description: 'Pre-lodge review covering skills assessments, English, partner docs and compliance.',
-  },
-  {
-    title: 'Study pathway advisory',
-    description: 'Align courses, locations and scholarships with long-term residency goals.',
-  },
-];
 
 const resourceLinks = [
   {
@@ -436,233 +273,13 @@ onBeforeUnmount(() => {
       </aside>
 
       <main class="sv-content">
-        <section id="overview" class="sv-section sv-hero-section">
-          <div class="sv-hero">
-            <div class="sv-hero__main">
-              <p class="sv-hero__eyebrow">Australian migration intelligence</p>
-              <h1>Design your migration journey with live data, tools and coaching.</h1>
-              <p class="sv-hero__description">
-                Explore pathways, track invitation trends and plan every milestone from student visas through to permanent residency with SIMON Migration &amp; Education.
-              </p>
-              <div class="sv-hero__search">
-                <el-input
-                  v-model="headerSearch"
-                  size="large"
-                  class="sv-hero__input"
-                  placeholder="Search an occupation, state, or visa subclass"
-                  :prefix-icon="Search"
-                  clearable
-                />
-                <el-button type="primary" size="large" class="sv-hero__button">
-                  Search occupations
-                </el-button>
-              </div>
-              <div class="sv-hero__quick-links">
-                <button class="sv-pill" type="button" @click="handleNavClick('tools')">
-                  Points calculator
-                </button>
-                <button class="sv-pill" type="button" @click="handleNavClick('pathways')">
-                  Visa comparison
-                </button>
-                <button class="sv-pill" type="button" @click="handleNavClick('community')">
-                  Community forum
-                </button>
-              </div>
-              <p class="sv-hero__note">Trusted by 820+ graduates, families and professionals pursuing Australian visas.</p>
-            </div>
-            <div class="sv-hero__side">
-              <div
-                v-for="highlight in heroHighlights"
-                :key="highlight.title"
-                class="sv-highlight-card"
-              >
-                <span class="sv-highlight-card__label">{{ highlight.label }}</span>
-                <h3>{{ highlight.title }}</h3>
-                <p>{{ highlight.description }}</p>
-                <el-button type="primary" text class="sv-highlight-card__action" @click="handleNavClick('insights')">
-                  Learn more
-                  <el-icon><ArrowRight /></el-icon>
-                </el-button>
-              </div>
-            </div>
-          </div>
-
-          <div class="sv-stats">
-            <div
-              v-for="stat in statsCards"
-              :key="stat.title"
-              class="sv-stat-card"
-            >
-              <div class="sv-stat-card__value">{{ stat.value }}</div>
-              <div class="sv-stat-card__title">{{ stat.title }}</div>
-              <div class="sv-stat-card__subtitle">
-                {{ stat.subtitle }}
-              </div>
-              <div class="sv-stat-card__trend" :class="`is-${stat.direction}`">
-                <el-icon v-if="stat.direction === 'up'" class="sv-stat-card__trend-icon">
-                  <ArrowUp />
-                </el-icon>
-                <el-icon v-else-if="stat.direction === 'down'" class="sv-stat-card__trend-icon">
-                  <ArrowDown />
-                </el-icon>
-                <span>{{ stat.trend }}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="pathways" class="sv-section">
-          <div class="sv-section__header">
-            <h2>Visa pathways at a glance</h2>
-            <p>We monitor invitations, quotas and policy changes across key subclasses every week.</p>
-          </div>
-          <div class="sv-card-grid">
-            <article
-              v-for="path in visaPathways"
-              :key="path.title"
-              class="sv-card"
-            >
-              <span class="sv-card__tag">Pathway</span>
-              <h3>{{ path.title }}</h3>
-              <p class="sv-card__summary">{{ path.summary }}</p>
-              <ul class="sv-card__list">
-                <li v-for="item in path.highlights" :key="item">{{ item }}</li>
-              </ul>
-              <el-button type="primary" text class="sv-card__action" @click="handleNavClick('insights')">
-                {{ path.actionLabel }}
-                <el-icon><ArrowRight /></el-icon>
-              </el-button>
-            </article>
-          </div>
-        </section>
-
-        <section id="tools" class="sv-section">
-          <div class="sv-section__header">
-            <h2>Planning tools &amp; calculators</h2>
-            <p>Model your score, timeline and documentation with guided templates.</p>
-          </div>
-          <div class="sv-card-grid sv-card-grid--tools">
-            <article
-              v-for="tool in planningTools"
-              :key="tool.title"
-              class="sv-card sv-card--tool"
-            >
-              <h3>{{ tool.title }}</h3>
-              <p class="sv-card__summary">{{ tool.description }}</p>
-              <span class="sv-card__meta">{{ tool.meta }}</span>
-              <el-button type="primary" text class="sv-card__action">
-                {{ tool.actionLabel }}
-                <el-icon><ArrowRight /></el-icon>
-              </el-button>
-            </article>
-          </div>
-        </section>
-
-        <section id="insights" class="sv-section">
-          <div class="sv-section__header">
-            <h2>Latest insights &amp; guides</h2>
-            <p>Deep dives written by registered migration agents and education strategists.</p>
-          </div>
-          <div class="sv-insights">
-            <div class="sv-insights__list">
-              <article
-                v-for="article in insightArticles"
-                :key="article.title"
-                class="sv-insight-card"
-              >
-                <span class="sv-insight-card__category">{{ article.category }}</span>
-                <h3>{{ article.title }}</h3>
-                <p>{{ article.summary }}</p>
-                <div class="sv-insight-card__meta">
-                  {{ article.readTime }}
-                </div>
-              </article>
-            </div>
-            <aside class="sv-insights__cta">
-              <h3>Download the 2025 Migration Playbook</h3>
-              <p>Step-by-step frameworks to move from student visas to permanent residency with minimal downtime.</p>
-              <el-button type="primary" size="large" class="sv-insights__cta-button">
-                Get the playbook
-              </el-button>
-              <ul>
-                <li>Invitation data visualisations</li>
-                <li>Evidence checklists by occupation</li>
-                <li>State nomination comparison charts</li>
-              </ul>
-            </aside>
-          </div>
-        </section>
-
-        <section id="community" class="sv-section">
-          <div class="sv-section__header">
-            <h2>Community pulse</h2>
-            <p>What our community of graduates and professionals are sharing this week.</p>
-          </div>
-          <div class="sv-community">
-            <div class="sv-community__feed">
-              <article
-                v-for="post in communityPulse"
-                :key="post.topic"
-                class="sv-community-card"
-              >
-                <span class="sv-community-card__author">{{ post.author }}</span>
-                <h3>{{ post.topic }}</h3>
-                <p>{{ post.summary }}</p>
-                <span class="sv-community-card__time">{{ post.timeframe }}</span>
-              </article>
-            </div>
-            <aside class="sv-community__side">
-              <div class="sv-community__events">
-                <h3>Upcoming sessions</h3>
-                <div
-                  v-for="event in upcomingEvents"
-                  :key="event.title"
-                  class="sv-event-card"
-                >
-                  <span class="sv-event-card__date">{{ event.date }}</span>
-                  <h4>{{ event.title }}</h4>
-                  <p>{{ event.detail }}</p>
-                </div>
-              </div>
-              <div class="sv-community__cta">
-                <h3>Stay in the loop</h3>
-                <p>Subscribe for weekly invitation data, policy watch and strategy prompts.</p>
-                <el-button type="primary" class="sv-community__cta-button">
-                  Join the newsletter
-                </el-button>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <section id="contact" class="sv-section sv-section--highlight">
-          <div class="sv-contact">
-            <div class="sv-contact__intro">
-              <h2>Let's chart your next visa move</h2>
-              <p>Bring your current visa, work history and study goals. We'll map the quickest compliant route to permanent residency.</p>
-              <ul>
-                <li>Personalised pathway matrix within 48 hours</li>
-                <li>Partner, family and regional considerations covered</li>
-                <li>Clear action plan with milestone reminders</li>
-              </ul>
-              <div class="sv-contact__actions">
-                <el-button type="primary" size="large">Book a strategy consult</el-button>
-                <el-button size="large" plain>Chat with an advisor</el-button>
-              </div>
-            </div>
-            <div class="sv-contact__support">
-              <h3>How we support you</h3>
-              <div
-                v-for="channel in supportChannels"
-                :key="channel.title"
-                class="sv-support-card"
-              >
-                <h4>{{ channel.title }}</h4>
-                <p>{{ channel.description }}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <component
+          v-for="section in leftNavSections"
+          :is="section.component"
+          :key="section.id"
+          :navigate="handleNavClick"
+          v-bind="section.id === 'tools' ? { onToolAction: handlePlanningToolAction } : {}"
+        />
       </main>
 
       <aside class="sv-right-rail">
@@ -732,7 +349,7 @@ onBeforeUnmount(() => {
     </el-dialog>
   </div>
 </template>
-<style scoped>
+<style>
 .sv-page {
   min-height: 100vh;
   background: #f3f6fb;
