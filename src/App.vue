@@ -7,7 +7,7 @@ import ToolsSection from './components/sections/ToolsSection.vue';
 import InsightsSection from './components/sections/InsightsSection.vue';
 import CommunitySection from './components/sections/CommunitySection.vue';
 import ContactSection from './components/sections/ContactSection.vue';
-import EOIPointsSimulator from '../scr/EOIPointsSimulator.vue';
+import EOIPointsSimulator from './components/tools/EOIPointsSimulator.vue';
 
 const currentYear = new Date().getFullYear();
 
