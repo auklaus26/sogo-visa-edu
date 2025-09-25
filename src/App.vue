@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { Menu, Close, ArrowRight } from '@element-plus/icons-vue';
+import { Menu, Close, ArrowRight, ArrowLeft } from '@element-plus/icons-vue';
 import OverviewSection from './components/sections/OverviewSection.vue';
 import PathwaysSection from './components/sections/PathwaysSection.vue';
 import ToolsSection from './components/sections/ToolsSection.vue';
@@ -15,7 +15,7 @@ const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 12
 const isMobileNavOpen = ref(false);
 const activeSection = ref('overview');
 
-const showCalculator = ref(false);
+const secondaryView = ref(null);
 
 // const topNavLinks = [
 //   { label: 'Pathways', target: 'pathways' },
@@ -32,6 +32,18 @@ const leftNavSections = [
   { id: 'community', label: 'Community pulse', component: CommunitySection },
   { id: 'contact', label: 'Get support', component: ContactSection },
 ];
+const secondaryViewDefinitions = {
+  calculator: {
+    id: 'tools-calculator',
+    title: 'EOI points simulator',
+    description: 'Model your score across visa pathways and instantly see your points breakdown.',
+    component: EOIPointsSimulator,
+    sectionClass: 'sv-secondary-view--calculator',
+    originSection: 'tools',
+    backTarget: 'tools',
+    backLabel: 'Back to planning tools',
+  },
+};
 
 
 
@@ -131,21 +143,44 @@ const updateActiveSection = () => {
   activeSection.value = currentId;
 };
 
+const closeSecondaryView = (afterClose) => {
+  if (!secondaryView.value) {
+    afterClose?.();
+    return;
+  }
+  secondaryView.value = null;
+  nextTick(() => {
+    syncSectionElements();
+    updateActiveSection();
+    afterClose?.();
+  });
+};
+
 const handleNavClick = (target) => {
   if (typeof window === 'undefined') {
     return;
   }
-  const el = document.getElementById(target);
-  if (!el) {
+
+  const performScroll = () => {
+    const el = document.getElementById(target);
+    if (!el) {
+      return;
+    }
+    const offset = isMobile.value ? 120 : 120;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+    activeSection.value = target;
+    if (isMobile.value) {
+      isMobileNavOpen.value = false;
+    }
+  };
+
+  if (secondaryView.value) {
+    closeSecondaryView(performScroll);
     return;
   }
-  const offset = isMobile.value ? 120 : 120;
-  const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: 'smooth' });
-  activeSection.value = target;
-  if (isMobile.value) {
-    isMobileNavOpen.value = false;
-  }
+
+  performScroll();
 };
 
 const handleTopNavClick = (target) => {
@@ -153,9 +188,28 @@ const handleTopNavClick = (target) => {
 };
 
 const handlePlanningToolAction = (tool) => {
-  if (tool.action === 'calculator') {
-    showCalculator.value = true;
+  const viewDefinition = secondaryViewDefinitions[tool.action];
+  if (!viewDefinition) {
+    return;
   }
+
+  secondaryView.value = {
+    ...viewDefinition,
+    props: { ...(viewDefinition.props ?? {}) },
+  };
+  activeSection.value = viewDefinition.originSection ?? 'overview';
+  sectionElements = [];
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+
+const handleSecondaryViewClose = () => {
+  const targetSection = secondaryView.value?.originSection ?? 'overview';
+  const backTarget = secondaryView.value?.backTarget ?? targetSection;
+  closeSecondaryView(() => {
+    handleNavClick(backTarget);
+  });
 };
 
 const toggleMobileNav = () => {
@@ -273,13 +327,32 @@ onBeforeUnmount(() => {
       </aside>
 
       <main class="sv-content">
-        <component
-          v-for="section in leftNavSections"
-          :is="section.component"
-          :key="section.id"
-          :navigate="handleNavClick"
-          v-bind="section.id === 'tools' ? { onToolAction: handlePlanningToolAction } : {}"
-        />
+        <section
+          v-if="secondaryView"
+          :id="secondaryView.id ?? 'secondary-view'"
+          :class="['sv-section', 'sv-secondary-view', secondaryView.sectionClass]"
+        >
+          <div class="sv-secondary__header">
+            <el-button link class="sv-secondary__back" @click="handleSecondaryViewClose">
+              <el-icon><ArrowLeft /></el-icon>
+              {{ secondaryView.backLabel || 'Back' }}
+            </el-button>
+            <div class="sv-section__header sv-secondary__heading">
+              <h2>{{ secondaryView.title }}</h2>
+              <p v-if="secondaryView.description">{{ secondaryView.description }}</p>
+            </div>
+          </div>
+          <component :is="secondaryView.component" v-bind="secondaryView.props ?? {}" />
+        </section>
+        <template v-else>
+          <component
+            v-for="section in leftNavSections"
+            :is="section.component"
+            :key="section.id"
+            :navigate="handleNavClick"
+            v-bind="section.id === 'tools' ? { onToolAction: handlePlanningToolAction } : {}"
+          />
+        </template>
       </main>
 
       <aside class="sv-right-rail">
@@ -338,15 +411,6 @@ onBeforeUnmount(() => {
       </div>
     </footer>
 
-    <el-dialog
-      v-model="showCalculator"
-      title="EOI Points Simulator"
-      width="960px"
-      destroy-on-close
-      class="sv-calculator-dialog"
-    >
-      <EOIPointsSimulator />
-    </el-dialog>
   </div>
 </template>
 <style>
@@ -581,6 +645,46 @@ onBeforeUnmount(() => {
   box-shadow: 0 24px 50px rgba(15, 23, 42, 0.06);
   border: 1px solid rgba(226, 232, 240, 0.6);
 }
+
+.sv-secondary-view {
+  padding: 32px 32px;
+}
+
+.sv-secondary__header {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.sv-secondary__back {
+  padding: 0;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sv-secondary__back .el-icon {
+  font-size: 16px;
+}
+
+.sv-secondary__heading {
+  flex: 1;
+  text-align: center;
+  align-self: center;
+}
+
+.sv-secondary__heading h2 {
+  margin-bottom: 8px;
+}
+
+.sv-secondary__heading p {
+  margin: 0;
+  color: #4c5a6f;
+}
+
 
 .sv-section--highlight {
   background: linear-gradient(135deg, #e0f2ff, #f6f9ff);
@@ -1215,13 +1319,19 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1023px) {
+  .sv-secondary__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
   .sv-header__inner {
     flex-wrap: wrap;
     padding: 12px 20px;
   }
 
   .sv-main {
-    padding: 24px 20px;
+    padding: 1px 1px;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1304,7 +1414,7 @@ onBeforeUnmount(() => {
   }
 
   .sv-main {
-    padding: 20px 16px 28px;
+    padding: 1px 1px 1px;
   }
 
   .sv-section {

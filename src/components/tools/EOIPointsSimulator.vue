@@ -1,7 +1,5 @@
 <template>
   <div class="eoi-simulator">
-    <h1>Australian Skilled Migration EOI Points Calculator</h1>
-
     <div class="layout">
       <form class="form" @submit.prevent>
         <section>
@@ -229,19 +227,9 @@ const breakdown = computed(() => {
 
 <style scoped>
 .eoi-simulator {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
-}
-
-.eoi-simulator h1 {
-  margin-bottom: 24px;
-  font-size: 28px;
-  font-weight: 600;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .layout {
