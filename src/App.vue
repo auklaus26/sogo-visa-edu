@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { Menu, Close, ArrowRight, ArrowLeft } from '@element-plus/icons-vue';
 import OverviewSection from './components/sections/OverviewSection.vue';
 import PathwaysSection from './components/sections/PathwaysSection.vue';
+import EducationSection from './components/sections/EducationSection.vue';
 import ToolsSection from './components/sections/ToolsSection.vue';
 import InsightsSection from './components/sections/InsightsSection.vue';
 import CommunitySection from './components/sections/CommunitySection.vue';
@@ -29,20 +30,21 @@ const leftNavSections = [
   { id: 'pathways', label: 'Visa pathways', component: PathwaysSection },
   { id: 'tools', label: 'Planning tools', component: ToolsSection },
   { id: 'insights', label: 'Insights & guides', component: InsightsSection },
+  { id: 'education', label: 'Educations', component: EducationSection },
   { id: 'community', label: 'Community pulse', component: CommunitySection },
   { id: 'contact', label: 'Get support', component: ContactSection },
 ];
 const secondaryViewDefinitions = {
-  calculator: {
-    id: 'tools-calculator',
-    title: 'EOI points simulator',
-    description: 'Model your score across visa pathways and instantly see your points breakdown.',
-    component: EOIPointsSimulator,
-    sectionClass: 'sv-secondary-view--calculator',
-    originSection: 'tools',
-    backTarget: 'tools',
-    backLabel: 'Back to planning tools',
-  },
+  // calculator: {
+  //   id: 'tools-calculator',
+  //   title: 'EOI points simulator',
+  //   description: 'Model your score across visa pathways and instantly see your points breakdown.',
+  //   component: EOIPointsSimulator,
+  //   sectionClass: 'sv-secondary-view--calculator',
+  //   originSection: 'tools',
+  //   backTarget: 'tools',
+  //   backLabel: 'Back to planning tools',
+  // },
 };
 
 
@@ -875,6 +877,50 @@ onBeforeUnmount(() => {
   gap: 20px;
 }
 
+.sv-education {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  align-items: start;
+}
+
+.sv-education__callout {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 36px rgba(15, 23, 42, 0.12);
+}
+
+.sv-education__callout h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.sv-education__callout p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sv-education__callout ul {
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.sv-education__cta {
+  border-radius: 12px;
+  align-self: flex-start;
+}
+
 .sv-card {
   background: rgba(255, 255, 255, 0.92);
   border-radius: 24px;
@@ -1381,6 +1427,10 @@ onBeforeUnmount(() => {
   }
 
   .sv-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sv-education {
     grid-template-columns: minmax(0, 1fr);
   }
 
